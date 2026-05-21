@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【皮克敏知識】</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           2. 視覺風格與美學（指定配色與介面氛圍）
+           核心風格：繽紛自然花園風格（專為皮克敏設計，結合活潑的大按鈕與卡片張力）
+           ========================================================================== */
+        :root {
+            --grass-green: #4CAF50;      /* 草地綠 - 主視角與按鈕 */
+            --dark-grass: #2E7D32;       /* 深草綠 - 強調色 */
+            --pikmin-red: #E53935;       /* 皮克敏紅 - 錯誤/火抗性提示 */
+            --pikmin-blue: #1E88E5;      /* 皮克敏藍 - 難度提示/進度條 */
+            --pikmin-yellow: #FDD835;    /* 皮克敏黃 - 正確/金色焦點 */
+            --wood-brown: #795548;       /* 樹幹棕 - 邊框與次要元素 */
+            --bg-light: #F1F8E9;          /* 花園溫和淡綠背景 */
+            --text-dark: #263238;        /* 深石板灰 - 高對比易讀字體 */
+            --card-bg: #FFFFFF;          /* 純白卡片襯托質感 */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            background-image: radial-gradient(var(--grass-green) 0.5px, transparent 0.5px), radial-gradient(var(--grass-green) 0.5px, var(--bg-light) 0.5px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--card-bg);
+            border: 4px solid var(--wood-brown);
+            border-radius: 24px;
+            box-shadow: 0 12px 0px var(--wood-brown), 0 20px 25px rgba(0,0,0,0.15);
+            padding: 30px 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 頂部進度條 */
+        .progress-container {
+            margin-bottom: 20px;
+        }
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .difficulty-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 900;
+        }
+        .badge-easy { background-color: var(--grass-green); }
+        .badge-hard { background-color: var(--pikmin-red); }
+        
+        .progress-bar-outer {
+            width: 100%;
+            height: 16px;
+            background-color: #E0E0E0;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid var(--wood-brown);
+        }
+        .progress-bar-inner {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--pikmin-blue), var(--grass-green));
+            transition: width 0.4s ease;
+        }
+
+        /* 標題與畫面切換 */
+        h1.title {
+            font-size: 2.2rem;
+            text-align: center;
+            color: var(--dark-grass);
+            margin-bottom: 20px;
+            font-weight: 900;
+            text-shadow: 2px 2px 0px var(--pikmin-yellow);
+        }
+
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 歡迎畫面 */
+        .welcome-content {
+            text-align: center;
+        }
+        .welcome-desc {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #555;
+        }
+
+        /* 題目區 */
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            color: var(--text-dark);
+            border-left: 6px solid var(--grass-green);
+            padding-left: 12px;
+        }
+
+        /* 選項按鈕結構 */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .option-btn {
+            background-color: #FFF;
+            border: 3px solid var(--wood-brown);
+            border-radius: 16px;
+            padding: 16px 20px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            box-shadow: 0 5px 0px var(--wood-brown);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background-color: #FFFDE7;
+            box-shadow: 0 7px 0px var(--wood-brown);
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0px var(--wood-brown);
+        }
+        .option-prefix {
+            background-color: var(--wood-brown);
+            color: white;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 12px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        /* 答題回饋狀態 (凍結與亮燈) */
+        .option-btn.disabled {
+            pointer-events: none;
+        }
+        .option-btn.correct {
+            background-color: #E8F5E9 !important;
+            border-color: var(--dark-grass) !important;
+            color: var(--dark-grass) !important;
+            box-shadow: 0 5px 0px var(--dark-grass) !important;
+        }
+        .option-btn.correct .option-prefix {
+            background-color: var(--dark-grass) !important;
+        }
+        .option-btn.wrong {
+            background-color: #FFEBEE !important;
+            border-color: var(--pikmin-red) !important;
+            color: var(--pikmin-red) !important;
+            box-shadow: 0 5px 0px var(--pikmin-red) !important;
+            animation: shake 0.3s ease-in-out;
+        }
+        .option-btn.wrong .option-prefix {
+            background-color: var(--pikmin-red) !important;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        /* 線索與解析面板 */
+        .explanation-panel {
+            background-color: #FFF9C4;
+            border: 3px dashed var(--wood-brown);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            display: none;
+        }
+        .explanation-title {
+            font-weight: 900;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .explanation-text {
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        /* 通用大功能按鈕 */
+        .action-btn {
+            width: 100%;
+            background-color: var(--grass-green);
+            color: white;
+            border: 3px solid var(--wood-brown);
+            border-radius: 16px;
+            padding: 16px 24px;
+            font-size: 1.3rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 6px 0px var(--wood-brown);
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        .action-btn:hover {
+            background-color: var(--dark-grass);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0px var(--wood-brown);
+        }
+        .action-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0px var(--wood-brown);
+        }
+        .next-btn-container {
+            display: none;
+        }
+
+        /* 結算畫面與評語 */
+        .result-score-box {
+            text-align: center;
+            margin: 25px 0;
+            padding: 20px;
+            background-color: #E3F2FD;
+            border: 3px solid var(--pikmin-blue);
+            border-radius: 20px;
+        }
+        .score-num {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--pikmin-blue);
+            font-family: 'Fredoka One', sans-serif;
+        }
+        .comment-box {
+            font-size: 1.2rem;
+            font-weight: 700;
+            line-height: 1.6;
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #FFF;
+            border-left: 5px solid var(--pikmin-yellow);
+        }
+
+        /* 響應式手機版優化 (RWD) */
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .container { padding: 20px 15px; border-radius: 18px; }
+            h1.title { font-size: 1.8rem; }
+            .question-text { font-size: 1.2rem; }
+            .option-btn { font-size: 1.05rem; padding: 12px 15px; }
+            .action-btn { font-size: 1.15rem; padding: 12px 20px; }
+            .score-num { font-size: 2.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="title">🌻 皮克敏知識大挑戰 🪵</h1>
+
+    <div id="welcome-screen" class="screen active">
+        <div class="welcome-content">
+            <p class="welcome-desc">
+                歡迎來到皮克敏神祕生態研究所！<br>
+                本測驗將考驗你對各色皮克敏、宇宙犬歐慶以及當多利（Dandori）效率規劃的精神。<br><br>
+                系統將自動抽取 <strong>10 題基礎題</strong> 與 <strong>5 題進階題</strong>（共 15 題）。<br>
+                準備好指揮你的皮克敏大軍破案了嗎？
+            </p>
+            <button class="action-btn" onclick="startQuiz()">開始挑戰！</button>
+        </div>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-container">
+            <div class="progress-meta">
+                <span>題目：<span id="current-question-num">1</span> / 15</span>
+                <span id="difficulty-badge" class="difficulty-badge">基礎題</span>
+            </div>
+            <div class="progress-bar-outer">
+                <div id="progress-bar" class="progress-bar-inner"></div>
+            </div>
+        </div>
+
+        <div id="question-text" class="question-text">載入中...</div>
+
+        <div id="options-list" class="options-list">
+            </div>
+
+        <div id="explanation-panel" class="explanation-panel">
+            <div class="explanation-title">💡 【解析與觀念提示】</div>
+            <div id="explanation-text" class="explanation-text">提示內容</div>
+        </div>
+
+        <div id="next-btn-container" class="next-btn-container">
+            <button id="next-btn" class="action-btn" onclick="goToNextQuestion()">下一個挑戰 ➔</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <div class="welcome-content">
+            <h2>🎉 挑戰完成！</h2>
+            <div class="result-score-box">
+                <p>你的最終得分</p>
+                <div id="score-display" class="score-num">0</div>
+                <p>滿分 150 分</p>
+            </div>
+            <div id="comment-display" class="comment-box">
+                評語加載中...
+            </div>
+            <button class="action-btn" onclick="resetQuiz()">重新挑戰（全新抽題）</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ==========================================================================
+   5. 程式碼結構與題庫資料格式
+   【提示】若要更換題目、新增題目，只需修改此處 easyQuestions 與 hardQuestions 陣列。
+   規則：正確答案請固定放在選項陣列 o 的第 0 個位置，a 設為 0。網頁執行時會由程式自動洗牌。
+   ========================================================================== */
+
+// --- 35 題完整基礎題庫 ---
+const easyQuestions = [
+    { q: "紅色皮克敏具有哪種特有的免疫抗性，且戰鬥攻擊力較高？", o: ["抗火能力", "抗電能力", "抗毒能力"], a: 0, e: "紅色皮克敏全身火紅，能免疫火焰，被噴火機關燒到也不會受傷，且攻擊力是標準皮克敏的1.5倍！" },
+    { q: "藍色皮克敏主要的身體物理特徵與特殊能力是什麼？", o: ["長有鰓，能在水中自由活動不會溺水", "長有翅膀，能在空中進行物資搬運", "身體極輕，被拋出時高度居所有種類之冠"], a: 0, e: "藍色皮克敏擁有類似鰓的器官，是唯一可以直接在深水中游泳、戰鬥和搬運原生生物遺體的皮克敏。" },
+    { q: "黃色皮克敏被隊長丟出去時有什麼飛行特點，且能免疫哪種元素？", o: ["飛得比其他皮克敏高，且免疫電氣", "能垂直墜落產生衝擊波，且免疫毒氣", "飛行軌跡極快，且在水中不會溺水"], a: 0, e: "黃色皮克敏身體輕盈，拋擲高度極高，適合拿取高處道具，且全身絕緣，觸碰高壓電門也不會觸電。" },
+    { q: "白色皮克敏擁有一雙顯眼的紅色眼睛，牠特殊的被動戰鬥效果是什麼？", o: ["被敵人吞食時會使對方中毒受傷", "落地時能產生大範圍爆炸", "能將擊中的敵人瞬間結冰"], a: 0, e: "白色皮克敏體型最小、速度最快，全身上下帶有劇毒。如果被原生生物吞食，會對該生物造成極大的中毒傷害！" },
+    { q: "紫色皮克敏的力氣與體重巨大，一隻相當於多少隻普通皮克敏的搬運量？", o: ["10 隻", "2 隻", "5 隻"], a: 0, e: "紫色皮克敏身材壯碩，一隻的重量與搬運力量就等同於 10 隻普通的皮克敏，但移動速度相對較慢。" },
+    { q: "岩石皮克敏的外殼如同堅硬的礫石，當遇到水晶牆或硬殼敵人時可以？", o: ["直接砸碎水晶外殼與障礙物", "黏附在物體表面進行啃咬", "反彈敵人的遠程吐息攻擊"], a: 0, e: "岩石皮克敏質地堅硬，直接拋擲撞擊可以瞬間擊碎地圖上的水晶牆、地表水晶，以及敵人的防護硬殼。" },
+    { q: "羽翅皮克敏（粉紅色）主要的移動型態與作戰特長是什麼？", o: ["在空中飛行，適合對付空中敵人", "在地底挖洞，能避開地面障礙物", "在水底潛水，可以撈取沉船寶物"], a: 0, e: "羽翅皮克敏背上長有透明翅膀，擅長懸浮在半空中移動，在對抗空中飛行的原生生物時有極大優勢。" },
+    { q: "在《皮克敏4》中全新登場，只要大量投入就能將水面凍結的是哪種皮克敏？", o: ["冰凍皮克敏", "藍色皮克敏", "發光皮克敏"], a: 0, e: "冰凍皮克敏可以使受到攻擊的敵人凍結，當足夠數量的冰凍皮克敏跳入水中時，甚至能將整片水面凍結成冰！" },
+    { q: "發光皮克敏（綠色）外觀呈幽靈狀，牠們主要在什麼場景或時間點登場？", o: ["夜間探索與地底洞窟", "白天的晴天大地圖", "只有在最終 Boss 戰"], a: 0, e: "發光皮克敏對日光敏感，平時居住在發光巢穴中，只有在進行危險的「夜間探索」或極少數地底洞窟中才能攜帶。 " },
+    { q: "皮克敏晚上休息、儲存並孕育新生命、外觀像植物的母體太空巢穴叫什麼？", o: ["歐擬蛹 (Onion)", "海豚號火箭", "救援隊大本營"], a: 0, e: "歐擬蛹（因外型酷似洋蔥而得名 Onion）是皮克敏的母體與巢穴，能吸收營養排出種子，日落時會帶領皮克敏飛向高空。" },
+    { q: "當皮克敏剛從土裡被拔出來時，牠們頭頂通常呈現什麼最初始的植物狀態？", o: ["嫩芽葉子", "含苞蓓蕾", "盛開花朵"], a: 0, e: "皮克敏一開始被孕育出來並拔出地面時，頭頂都是「葉子」狀態，需要透過吸收養分來進階。" },
+    { q: "在探索地圖時，讓皮克敏喝下什麼東西，可以讓牠頭頂的葉子立刻精進為花朵？", o: ["大地的黃色花蜜", "原生生物的血液", "河邊的純淨水源"], a: 0, e: "地圖上擊碎黃色發光卵或特定小蟲會掉落黃色花蜜，皮克敏走過去吸食後會立刻進化為移動速度最快的「花朵」狀態。" },
+    { q: "帶領皮克敏進行冒險，因宇宙船墜毀而與皮克敏相遇的系列元老級第一代主角是誰？", o: ["歐利馬 (Olimar)", "阿爾發 (Alph)", "路易 (Louie)"], a: 0, e: "歐利馬（Olimar）是霍庫塔特運送公司的資深航海士，也是皮克敏系列最經典的靈魂主角。" },
+    { q: "在《皮克敏4》中擔任玩家得力助手、可以騎乘並指揮的黃色宇宙犬叫什麼名字？", o: ["歐慶 (Oatchi)", "莫斯 (Moss)"], a: 0, e: "宇宙犬歐慶（Oatchi）是救援隊的忠犬，能載著玩家與整隊皮克敏衝刺、游泳，還能幫忙搬運超重貨物。" },
+    { q: "如果探索日落倒數結束時，皮克敏沒有跟隨隊長或待在歐擬蛹周圍，會發生什麼事？", o: ["會被夜間殘暴的原生生物無情吃掉", "會自動傳送回宇宙飛船的貨艙", "會轉化為發光皮克敏並存活下來"], a: 0, e: "日落後星球地表會變得極度危險，沒歸隊且暴露在外的大地圖皮克敏會被野外生物捕食，在結算時會被計為死亡。" },
+    { q: "主角隊長們可以使用什麼隨身工具發出聲響，將分散在各處的皮克敏召集回來？", o: ["哨子", "喇叭", "戰鼓"], a: 0, e: "透過按下作戰鍵吹響「哨子」，發出的音圈只要接觸到皮克敏，就能立刻解除牠們的閒置或恐慌狀態並重新編隊。" },
+    { q: "頭頂變成「花朵」狀態的皮克敏，相較於「葉子」狀態，核心優勢是什麼？", o: ["移動與走路的速度明顯變快", "戰鬥時的攻擊傷害翻倍", "單隻的搬運重量極限增加"], a: 0, e: "花朵皮克敏的攻擊力與搬運重力不變，但是其移動跑步速度大增，能大幅提高往返運送物資的「當多利」效率。" },
+    { q: "哪一種皮克敏在挖掘埋在沙土之下的寶藏或道具時，速度位居所有種類之冠？", o: ["黃色皮克敏", "紅色皮克敏", "岩石皮克敏"], a: 0, e: "黃色皮克敏不僅飛得高，在《皮克敏》系列設定中，牠們也是擅長掘土的專家，挖出地底埋藏物的速度最快。" },
+    { q: "白色皮克敏除了身體有毒、移動快，牠那一對特殊的紅色雙眼還能做到什麼？", o: ["看穿並找出完全埋在土底看不到的寶物", "發出雷射光束照射原生生物", "在漆黑的地下洞窟中充當照明手電筒"], a: 0, e: "白色皮克敏的紅眼睛具有看穿地底的超能力。當地圖表面完全沒有露出寶物時，只有牠們會主動去挖掘隱形寶藏。" },
+    { q: "當遇到地圖上帶有高壓電防護罩的機關或電網阻路時，必須派哪種皮克敏去拆除？", o: ["黃色皮克敏", "藍色皮克敏", "白色皮克敏"], a: 0, e: "高壓電網機關如果讓非電氣屬性的皮克敏碰觸會引發致命觸電，必須全權交由免疫電氣的黃色皮克敏處理。" },
+    { q: "當皮克敏不幸在戰鬥中被踩扁或吃掉死亡時，畫面上會飄出什麼視覺特效？", o: ["帶有小翅膀的皮克敏幽靈靈魂", "一朵凋謝的枯萎小花", "一顆亮晶晶的彩色星星"], a: 0, e: "皮克敏死亡時，會發出無助的叫聲，並在空中飄出一個帶著小翅膀的透明皮克敏靈魂特效，讓人非常心疼。" },
+    { q: "主角歐利馬船長所居住、因經濟危機而讓公司欠下巨款的母星叫什麼名字？", o: ["霍庫塔特星", "庫派星", "PNF-404"], a: 0, e: "歐利馬和路易來自「霍庫塔特星」；而《皮克敏3》的主角群則是來自面臨糧食危機的「庫派星」。" },
+    { q: "在《皮克敏3》的精采劇情中，來自庫派星的三位調查員主角不包含以下哪位？", o: ["歐利馬 (Olimar)", "阿爾發 (Alph)", "布蘭妮 (Brittany)"], a: 0, e: "《皮克敏3》的三位主角是阿爾發、布蘭妮和查理船長。歐利馬在三代中是作為被救援與尋找的關鍵NPC角色登場。" },
+    { q: "在《皮克敏4》的夜間探索中，玩家帶領發光皮克敏的首要防守戰略目標是什麼？", o: ["保護發光巢穴不被瘋狂的原生生物摧毀", "拆除地圖上所有的毒氣管道", "在規定時間內將救援隊飛船完全修好"], a: 0, e: "夜間的原生生物會變得極度兇殘並主動進攻。玩家必須帶領發光皮克敏，在黎明到來前死守「發光巢穴」大本營。" },
+    { q: "皮克敏將打倒的原生生物屍體搬回與其同色的歐擬蛹時，會轉化產出什麼？", o: ["產出更多的皮克敏種子", "轉化為高價值的宇宙船燃料", "直接折算成購買裝備的金幣"], a: 0, e: "歐擬蛹會將有機生物和特定的「營養大地磚」吸收分解，並從頭頂噴出對應數量的皮克敏種子，供玩家拔取擴充軍隊。" },
+    { q: "地圖上如果佈滿了紫色的毒氣迷霧通道，哪一種皮克敏可以毫髮無傷地走過去破壞毒源？", o: ["白色皮克敏", "紅色皮克敏", "羽翅皮克敏"], a: 0, e: "白色皮克敏天生具有完美的抗毒體質，只有牠們吸入毒氣不會陷入中毒恐慌，能冷靜地拆除毒氣噴嘴機關。" },
+    { q: "當皮克敏被火燒到、身上起火慌亂奔跑快要燒死時，以下哪種處置方式才是正確的？", o: ["立刻用哨子吹牠們，便能吹散並熄滅火焰", "必須立刻將牠們一隻隻拋入附近的深水區", "什麼都不用做，火焰在 5 秒後會自動熄滅"], a: 0, e: "皮克敏不管是陷入著火、觸電或中毒的恐慌狀態，只要隊長及時吹響「哨子」，就能一瞬間解除所有的負面異常狀態！" },
+    { q: "關於《皮克敏4》的宇宙犬歐慶（Oatchi），以下哪一項是牠**無法**做到的事？", o: ["直接駕駛救援隊火箭在宇宙星際飛行", "用嘴巴咬住重物，協助皮克敏一起搬運", "讓主角與全隊皮克敏坐在牠背上橫渡水面"], a: 0, e: "歐慶是一隻多功能的地面宇宙犬，可以搬運、載人游泳、進行戰鬥衝刺，但牠並不會開宇宙太空船。" },
+    { q: "皮克敏系列的核心玩法精髓在於日文的「当多利 (Dandori)」，這個詞彙的意思是？", o: ["做事的步驟、規劃與高效率執行", "無限制地瘋狂戰鬥打倒怪物", "單純在野外收集漂亮植物的愛好"], a: 0, e: "Dandori（當多利）指「規劃好做事的策略與順序，在最短時間內分工合作、同時達成最大成效」，這正是皮克敏的核心遊戲哲學。" },
+    { q: "白色皮克敏因為身形嬌小，被原生生物吞下肚後，會對怪物產生什麼額外影響？", o: ["讓吞食牠的原生生物因劇毒而受到大傷害", "在怪物肚子裡爆炸，直接將怪物秒殺", "使怪物陷入長達 10 秒的睡眠癱瘓狀態"], a: 0, e: "白色皮克敏自帶毒素，雖然被吃掉很令人難過，但牠體內的毒素會轉化為強大化學傷害，重創吞下牠的原生生物。" },
+    { q: "孕育皮克敏的母體名為「歐擬蛹」，其英文原名「Onion」是指哪一種現實中的蔬菜？", o: ["洋蔥", "馬鈴薯", "大蒜"], a: 0, e: "Onion 就是洋蔥。因為遊戲中的母體巢穴下方長有如植物根部的水滴狀外觀，與洋蔥極為神似。" },
+    { q: "在《皮克敏4》中，玩家在結束白天的地表探索後，會回到哪裡升級技能與購買裝備？", o: ["救援營地", "霍庫塔特星總部", "地底秘密避難所"], a: 0, e: "救援營地是《皮克敏4》的基地。在這裡玩家可以找導師訓練歐慶、找科學家研發耐火耐電裝備，或是跟NPC互動。" },
+    { q: "當皮克敏不小心掉進深水區溺水時，牠們頭頂會出現什麼求救提示？", o: ["冒出求救氣泡與掙扎的驚嘆號", "燃燒起小火苗", "出現 Zzz 的睡覺符號"], a: 0, e: "非水系的皮克敏落水會立刻溺水掙扎，頭上會冒出大量泡泡與危急符號。此時必須立刻用哨子吹牠們，引導牠們游回岸邊。" },
+    { q: "哪一種皮克敏因為質量極大，落地時能產生強烈的衝擊波，甚至震暈周圍的原生生物？", o: ["紫色皮克敏", "羽翅皮克敏", "冰凍皮克敏"], a: 0, e: "紫色皮克敏被拋出並落地的瞬間，會產生具備破壞力的小範圍地震波動，有高機率直接震暈小怪，是戰鬥中的重型大砲。" },
+    { q: "遊戲中白天進行地表探索時，畫面上方有一條圓形的日輪時鐘。一天的遊戲時間大約相當於現實生活的幾分鐘？", o: ["約 13 分鐘", "約 5 分鐘", "約 30 分鐘"], a: 0, e: "皮克敏地表一天的探索極限時間大約是現實中的 13 分鐘。玩家必須在這段時間內最大化安排採集與開路工作，展現當多利精神！" }
+];
+
+// --- 15 題完整進階題庫 ---
+const hardQuestions = [
+    { q: "在《皮克敏》經典第一代中，歐利馬船長因為生命維持裝置即將耗盡，必須在多少天的期限內集齊 30 個火箭零件？", o: ["30 天", "15 天", "60 天"], a: 0, e: "一代具有嚴格的時間史詩感，歐利馬的維生系統僅能維持 30 天，如果時間到沒集齊關鍵零件，將會觸發無法生還的壞結局。" },
+    { q: "在《皮克敏2》中，歐利馬船長與新夥伴路易再次重返皮克敏星球，其核心的劇情目的是什麼？", o: ["尋找高價值的地球遺留寶物以還清公司債務", "拯救在該星球迷失方向的霍庫塔特星國王", "單純因為思念皮克敏而自費進行生態考察"], a: 0, e: "二代的動機非常現實且幽默：因為路易不小心弄丟了公司的黃金野味物資，導致公司欠下 10100 盧比巨款，老闆只好派他們去挖寶還債。" },
+    { q: "在二代與四代地底洞窟中折磨無數玩家、免疫普通攻擊且推著石輪亂滾的恐怖 Boss「水精靈（Waterwraith）」，必須利用哪種皮克敏才能將其去實體化擊傷？", o: ["紫色皮克敏的落地震波", "岩石皮克敏的全力撞擊", "冰凍皮克敏的全面結冰"], a: 0, e: "水精靈處於異次元虛無狀態，物理攻擊會直接穿透。只有紫色皮克敏落地時的「超重力震波」能破壞其防護，迫使其現出實體防禦崩溃。" },
+    { q: "《皮克敏3》中，來自庫派星的三位主角（阿爾發、布蘭妮、查理）之所以甘冒危險來到 PNF-404 星球，其根本原因是什麼？", o: ["母星因為人口過剩與規劃不當面臨糧食危機", "前來捉拿星際通緝犯歐利馬", "母星爆發了無法遏止的機械人叛亂"], a: 0, e: "三代的主題是環保與糧食。庫派星因為居民缺乏規劃把資源吃光，面臨滅絕危機，因此派出探險隊到全宇宙尋找含有種子的水果。" },
+    { q: "發光皮克敏在夜間探索中，將大量個體聚集蓄力後，可以釋放什麼殺傷力極強的合體大招？", o: ["發光衝刺（成群撞擊並使大範圍敵人瞬間暈眩）", "隱形術（讓發光巢穴隱形 30 秒）", "自爆星塵（犧牲一半數量造成核爆傷害）"], a: 0, e: "蓄力後施展的「發光衝刺」能將發光皮克敏融合成一顆巨大的能量光球衝向敵人，爆開時能造成高額傷害並讓大型 Boss 陷入長時間暈眩。" },
+    { q: "在《皮克敏4》的當多利對戰與挑戰中，其最終評斷玩家技術含金量的最核心指標是什麼？", o: ["在時限內以最高效率的路線和分工收集完地圖所有物資", "不損失任何一隻皮克敏打倒地圖上的全部怪物", "單純看玩家有沒有在戰鬥中擊敗對手隊長"], a: 0, e: "當多利（Dandori）看重的是「綜合時間管理與並行處理能力」。在時限內完美分配皮克敏與宇宙犬、不浪費任何走路與等待時間才是最高境界。" },
+    { q: "在初代《皮克敏1》的古老設定中，哪一種皮克敏是當時**唯一**可以拿取、搬運並引爆「炸彈岩」的特種兵？", o: ["黃色皮克敏", "紅色皮克敏", "藍色皮克敏"], a: 0, e: "在一代中，只有黃色皮克敏因為身體特性被允許搬運危險的炸彈岩。到了續作之後，這項危險的炸彈搬運權限才開放給其他皮克敏。" },
+    { q: "為什麼歐利馬、路易等外星人來到皮克敏星球時，必須全程穿著密閉的太空衣，一旦破裂就會致命？", o: ["因為該星球的大氣中含有對他們而言是劇毒的「氧氣」", "因為這顆星球的紫外線過強會導致全身融化", "因為星球地表的引力高達母星的 500 倍"], a: 0, e: "這是一個極具黑色幽默的官方設定：皮克敏星球（暗示地球）大氣富含的氧氣，對霍庫塔特星人來說是高腐蝕性的劇毒氣體！" },
+    { q: "哪一種皮克敏在《皮克敏3》的「任務模式」空戰中，因為其獨特的追蹤飛行鎖定機制，能對空中怪物發揮壓倒性的秒殺優勢？", o: ["羽翅皮克敏", "黃色皮克敏", "白色皮克敏"], a: 0, e: "羽翅皮克敏單體戰鬥力雖弱，但牠們擁有在空中鎖定並發動集體突擊的特殊判定，面對飛行原生生物時能直接將其圍攻墜機。" },
+    { q: "在刺激的「當多利對戰（Dandori Battle）」中，畫面中央有時會出現神祕的「驚喜膠囊」或隨機道具，這對戰局有什麼關鍵作用？", o: ["能獲得妨礙對手或在短時間內獲得分數翻倍的逆轉機會", "會立刻讓點擊的玩家直接輸掉比賽", "會把場上所有的皮克敏無差別變成岩石皮克敏"], a: 0, e: "驚喜道具是極佳的逆轉機制，例如召喚落雷打暈對手的皮克敏、或者產出偷取對方分數的機關，讓對戰充滿高度隨機張力。" },
+    { q: "遊戲中的主舞台被官方命名為「PNF-404」星球。根據地表遺留的乾電池、相機蓋、紙盒等人類遺物，這顆星球其實就是？", o: ["人類滅絕或離去之後的「地球」", "高度科技化的未開墾火星", "虛構的魔法奇幻異世界"], a: 0, e: "PNF-404 上的各種寶物如「大地的果實」（草莓）、「記憶珍寶」（任天堂卡帶），以及種種地貌，皆在暗示這是一個沒有人類存在後的地球。" },
+    { q: "在《皮克敏4》中，如果將宇宙犬歐慶的「搬運技能」訓練升級到最高等級（無盡力氣），牠一隻狗的搬運力量相當於多少隻皮克敏？", o: ["100 隻", "20 隻", "50 隻"], a: 0, e: "歐慶的潛力驚人！將搬運力點滿後會覺醒「無盡力氣」，搬運計數直接飆升到 100 隻皮克敏的力量，連巨大的原生生物都能獨自拖走。" },
+    { q: "在《皮克敏4》中穿梭，全身長滿葉子、熱衷於強迫主角進行當多利對戰的神秘「葉子人」，其真實身份通常是？", o: ["因遭難被皮克敏歐擬蛹強行吸入並寄生洗腦的外星人", "這顆星球土生土長的精神圖騰神明", "歐利馬船長用全息投影做出來的AI幻覺"], a: 0, e: "當遭難者在野外瀕死或失去意識時，皮克敏會誤以為牠也是物資而將其搬入歐擬蛹。歐擬蛹會將其重塑為長滿葉子、失去記憶但精通當多利技術的葉子人。" },
+    { q: "關於歐擬蛹（Onion）的融合機制，在《皮克敏4》中，當玩家在野外找到與基地「已有顏色相同」的歐擬蛹並搬回時，會獲得什麼效果？", o: ["增加該色歐擬蛹在基地可以同時出巢的皮克敏上限數（+20隻）", "讓該色所有皮克敏直接永久升級成花朵狀態", "沒有任何效果，純粹折算成 10 顆寶石原料"], a: 0, e: "找到同色歐擬蛹並非沒用，它會融入基地大洋蔥，使玩家能同時從巢穴中帶出來戰鬥的皮克敏總上限數增加 20 隻（最高至100隻）。" },
+    { q: "在《皮克敏2》極具挑戰性的多層地下洞窟中，如果玩家因為操作不慎導致整隊皮克敏「全滅」，會發生什麼慘烈的後果？", o: ["隊長會身受重傷被強制踢回地表，且當天的地表探索時間直接強制結束", "遊戲會直接刪除該存檔，必須從第一天重新開始", "皮克敏會在下一層洞窟入口完好如初地自動復活"], a: 0, e: "二代地底全滅代價極高。隊長會因為悲傷與重傷被救援裝置強制載回地表，不僅損失所有未保存的寶物，白天的探索時間也會直接歸零。" }
+];
+
+/* ==========================================================================
+   3. 核心功能與 JavaScript 邏輯
+   ========================================================================== */
+
+let quizQuestions = []; // 當次測驗組合成的 15 題
+let currentQuestionIndex = 0;
+let score = 0;
+let currentShuffledOptions = []; // 儲存當前題目洗牌後的 meta 資料
+
+// 費雪-耶茨洗牌算法 (Fisher-Yates Shuffle)
+function shuffle(array) {
+    let currentIndex = array.length, randomIndex;
+    while (currentIndex != 0) {
+        randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+        [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+    }
+    return array;
+}
+
+// 1. 初始化測驗：隨機抽取 10 題基礎題 + 5 題進階題
+function initQuizPool() {
+    // 複製原始題庫避免汙染
+    let easyCopy = [...easyQuestions];
+    let hardCopy = [...hardQuestions];
+    
+    // 洗牌原始庫
+    shuffle(easyCopy);
+    shuffle(hardCopy);
+    
+    // 抽取特定數量
+    let selectedEasy = easyCopy.slice(0, 10);
+    let selectedHard = hardCopy.slice(0, 5);
+    
+    // 嚴格組合：前 10 題基礎，後 5 題進階
+    quizQuestions = [...selectedEasy, ...selectedHard];
+    
+    currentQuestionIndex = 0;
+    score = 0;
+}
+
+// 開始測驗
+function startQuiz() {
+    initQuizPool();
+    document.getElementById('welcome-screen').classList.remove('active');
+    document.getElementById('quiz-screen').classList.add('active');
+    loadQuestion();
+}
+
+// 2. 載入當前題目與選項自動洗牌
+function loadQuestion() {
+    // 隱形解析面板與下一題按鈕
+    document.getElementById('explanation-panel').style.display = 'none';
+    document.getElementById('next-btn-container').style.display = 'none';
+    
+    let currentQ = quizQuestions[currentQuestionIndex];
+    
+    // 更新題號與難度 Badge
+    document.getElementById('current-question-num').innerText = currentQuestionIndex + 1;
+    let badge = document.getElementById('difficulty-badge');
+    if (currentQuestionIndex < 10) {
+        badge.innerText = "基礎題";
+        badge.className = "difficulty-badge badge-easy";
+    } else {
+        badge.innerText = "進階題";
+        badge.className = "difficulty-badge badge-hard";
+    }
+    
+    // 更新進度條
+    let progressPercent = ((currentQuestionIndex) / 15) * 100;
+    document.getElementById('progress-bar').style.width = progressPercent + '%';
+    
+    // 渲染題目文字
+    document.getElementById('question-text').innerText = currentQ.q;
+    
+    // 選項元資料組合 (o[0]是正確答案)
+    let optionsMeta = currentQ.o.map((text, idx) => {
+        return {
+            text: text,
+            isCorrect: (idx === currentQ.a)
+        };
+    });
+    
+    // 自動洗牌 3 個選項
+    currentShuffledOptions = shuffle(optionsMeta);
+    
+    // 渲染選項按鈕
+    let optionsListContainer = document.getElementById('options-list');
+    optionsListContainer.innerHTML = '';
+    
+    const prefixes = ['A', 'B', 'C'];
+    currentShuffledOptions.forEach((option, index) => {
+        let btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-prefix">${prefixes[index]}</span> <span class="option-text-content"></span>`;
+        // 使用 textContent 注入純文字，防範 XSS 且維持純淨外觀
+        btn.querySelector('.option-text-content').textContent = option.text;
+        
+        // 綁定點擊事件
+        btn.onclick = () => handleAnswerSelect(index);
+        optionsListContainer.appendChild(btn);
+    });
+}
+
+// 3. 點擊作答規則與視覺特效張力
+function handleAnswerSelect(selectedIndex) {
+    let optionsContainer = document.getElementById('options-list');
+    let buttons = optionsContainer.getElementsByClassName('option-btn');
+    
+    // 凍結所有選項防止重複點擊
+    for (let i = 0; i < buttons.length; i++) {
+        buttons[i].classList.add('disabled');
+    }
+    
+    let chosenOption = currentShuffledOptions[selectedIndex];
+    let correctShuffledIndex = currentShuffledOptions.findIndex(opt => opt.isCorrect);
+    const prefixes = ['A', 'B', 'C'];
+    
+    // 判斷對錯與亮燈特效
+    if (chosenOption.isCorrect) {
+        // 答對：加10分，當前按鈕變綠/金
+        score += 10;
+        buttons[selectedIndex].classList.add('correct');
+    } else {
+        // 答錯：選中的變紅，正確的變綠
+        buttons[selectedIndex].classList.add('wrong');
+        buttons[correctShuffledIndex].classList.add('correct');
+    }
+    
+    // 找出洗牌後正確答案的代號文字 (如 "A" 或 "B" 或 "C")
+    let correctLetter = prefixes[correctShuffledIndex];
+    let currentQ = quizQuestions[currentQuestionIndex];
+    
+    // 顯示解答說明面板 (動態融入本次洗牌的實際英文字母標籤)
+    let explanationPanel = document.getElementById('explanation-panel');
+    let explanationText = document.getElementById('explanation-text');
+    
+    explanationText.innerHTML = `<strong>正確答案是：(${correctLetter})</strong> ${currentQ.e}`;
+    explanationPanel.style.display = 'block';
+    
+    // 亮出「下一題」引導按鈕
+    document.getElementById('next-btn-container').style.display = 'block';
+    
+    // 若為最後一題，修改按鈕文字
+    if (currentQuestionIndex === 14) {
+        document.getElementById('next-btn').innerText = "查看歷史觀念結算報告 ➔";
+    } else {
+        document.getElementById('next-btn').innerText = "下一個挑戰 ➔";
+    }
+}
+
+// 前進下一題或結算
+function goToNextQuestion() {
+    if (currentQuestionIndex < 14) {
+        currentQuestionIndex++;
+        loadQuestion();
+    } else {
+        showResultScreen();
+    }
+}
+
+// 4. 結算畫面與評語級距設定
+function showResultScreen() {
+    document.getElementById('quiz-screen').classList.remove('active');
+    document.getElementById('result-screen').classList.add('active');
+    
+    // 更新進度條至 100%
+    document.getElementById('progress-bar').style.width = '100%';
+    
+    // 顯示分數
+    document.getElementById('score-display').innerText = score;
+    
+    // 根據級距給出評語
+    let commentBox = document.getElementById('comment-display');
+    if (score >= 130) {
+        commentBox.innerText = "🏆 完美破案！你已經掌握大部分觀念。你對皮克敏與當多利精神的理解已經達到了大師級別，救援隊以你為榮！";
+        commentBox.style.borderColor = "var(--grass-green)";
+    } else if (score >= 90) {
+        commentBox.innerText = "👍 表現不錯！再複習幾個觀念，就能更穩。你已經是一名非常優秀的指揮官了，稍作調整便能達到完美境界！";
+        commentBox.style.borderColor = "var(--pikmin-blue)";
+    } else {
+        commentBox.innerText = "🔍 線索還有點混亂，重新挑戰一次，下一輪就能抓到關鍵重點。別灰心！重整旗鼓，皮克敏大軍隨時聽候你的差遣！";
+        commentBox.style.borderColor = "var(--pikmin-red)";
+    }
+}
+
+// 重新挑戰（重置並完全重新抽題洗牌）
+function resetQuiz() {
+    document.getElementById('result-screen').classList.remove('active');
+    document.getElementById('welcome-screen').classList.add('active');
+}
+</script>
+
+</body>
+</html>
